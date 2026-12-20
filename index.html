@@ -1,280 +1,4 @@
 
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZUG TEAM — Итоги года 2026</title>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{background:#08060b;color:#fff;font-family:Manrope,sans-serif}
-button,input,textarea{font:inherit}
-
-header{
- height:68px;background:#080609;border-bottom:1px solid #30213b;
- display:flex;align-items:center;justify-content:space-between;
- padding:0 5%;position:sticky;top:0;z-index:10
-}
-.logo{font-family:Unbounded;font-size:20px;font-weight:800;font-style:italic;color:white;text-decoration:none}
-.logo span{color:#a64cff}
-nav{display:flex;gap:30px}
-nav a{font-size:11px;color:#aaa;text-decoration:none;text-transform:uppercase;letter-spacing:1px}
-nav a:hover{color:#bd66ff}
-
-.hero{
- min-height:510px;display:flex;justify-content:center;align-items:center;
- text-align:center;position:relative;overflow:hidden;
- background:radial-gradient(ellipse at center,#51206e 0%,#21102e 35%,#08060b 75%)
-}
-.hero:before,.hero:after{
- content:"";position:absolute;width:220px;height:400px;
- background:linear-gradient(140deg,#e4c4ff,#6f24a5 45%,#120b1b);
- clip-path:polygon(50% 0,100% 35%,75% 100%,25% 100%,0 35%);opacity:.23
-}
-.hero:before{left:5%;bottom:-150px;transform:rotate(15deg)}
-.hero:after{right:5%;top:-150px;transform:rotate(195deg)}
-.hero-content{position:relative;z-index:1;padding:50px 15px}
-.hero h1{
- font-family:Unbounded;font-size:clamp(55px,10vw,125px);
- line-height:.95;letter-spacing:-8px;
- background:linear-gradient(180deg,#fff,#aaa1b5 55%,#8136b1);
- -webkit-background-clip:text;color:transparent;
- filter:drop-shadow(0 5px 20px #8739bc)
-}
-.hero h1 span{
- display:block;background:linear-gradient(180deg,#eacbff,#8b2ed0);
- -webkit-background-clip:text
-}
-.subtitle{font-family:Unbounded;font-size:clamp(17px,3vw,28px);letter-spacing:9px;margin-top:30px}
-.description{font-size:11px;letter-spacing:5px;color:#b8aebe;margin-top:15px}
-.date{font-family:Unbounded;color:#bd64ff;font-size:20px;letter-spacing:6px;margin-top:24px}
-.main-button{
- display:inline-block;margin-top:30px;padding:17px 40px;
- border:1px solid #bd5aff;color:white;text-decoration:none;background:#281337;
- clip-path:polygon(5% 0,95% 0,100% 50%,95% 100%,5% 100%,0 50%);
- letter-spacing:2px;font-size:12px;transition:.25s
-}
-.main-button:hover{background:#7022a1;box-shadow:0 0 30px #8e31c7}
-
-.section{max-width:1450px;margin:auto;padding:65px 5%}
-.label{font-size:10px;color:#bd64ff;letter-spacing:4px;margin-bottom:12px}
-h2{font-family:Unbounded;font-size:clamp(24px,4vw,38px);margin-bottom:16px}
-.intro{color:#aaa;font-size:13px;line-height:1.8;margin-bottom:35px}
-
-/* НОМИНАЦИИ */
-
-.categories{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:17px;
- align-items:start
-}
-.category{
- border:1px solid #382344;
- background:linear-gradient(145deg,#17101d,#0b080e);
- overflow:hidden;
- transition:.25s
-}
-.category:hover{border-color:#a64cff;box-shadow:0 0 25px #7626a322}
-
-.category-toggle{
- width:100%;padding:23px;
- display:flex;justify-content:space-between;align-items:center;
- gap:15px;background:transparent;border:0;color:white;
- text-align:left;cursor:pointer;transition:.2s
-}
-.category-toggle:hover{background:#21132b}
-.category-top{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%}
-.category h3{font-family:Unbounded;font-size:15px;line-height:1.5}
-.number{font-family:Unbounded;color:#9d55c7;font-size:12px;flex-shrink:0}
-.category-arrow{color:#bd64ff;font-size:20px;transition:.25s}
-.category.open .category-arrow{transform:rotate(180deg)}
-
-.category-content{
- display:none;
- padding:0 20px 20px;
- animation:appear .25s ease
-}
-.category.open .category-content{display:block}
-
-@keyframes appear{
- from{opacity:0;transform:translateY(-5px)}
- to{opacity:1;transform:translateY(0)}
-}
-
-/* КАРТОЧКИ НОМИНАНТОВ */
-
-.candidates{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:9px
-}
-.candidate{
- display:flex;align-items:center;gap:10px;
- min-height:57px;padding:8px 10px;
- background:#100c15;border:1px solid #302137;
- color:white;text-align:left;cursor:pointer;
- transition:.2s;min-width:0
-}
-.candidate:hover{border-color:#a84ce9;background:#21132b}
-.candidate.selected{
- border-color:#c16aff;background:#321746;
- box-shadow:0 0 12px #a64cff44
-}
-
-.avatar{
- width:42px;height:42px;flex-shrink:0;
- border-radius:50%;display:grid;place-items:center;
- background:linear-gradient(145deg,#7435a1,#21102d);
- font-family:Unbounded;font-size:12px;color:white;overflow:hidden
-}
-.avatar img{width:100%;height:100%;object-fit:cover;display:block}
-.candidate-name{font-size:11px;font-weight:700;overflow-wrap:anywhere}
-
-.add-candidate{
- width:100%;margin-top:13px;padding:12px;
- background:transparent;border:1px dashed #8652a3;
- color:#c78aef;cursor:pointer;font-size:11px;transition:.2s
-}
-.add-candidate:hover{background:#281437;border-color:#c16aff}
-
-.vote-button{
- margin-top:12px;width:100%;padding:13px;
- background:linear-gradient(90deg,#61228b,#351345);
- border:1px solid #9b4bc7;color:white;
- cursor:pointer;font-size:11px;letter-spacing:1px;transition:.2s
-}
-.vote-button:hover{filter:brightness(1.3)}
-.vote-button:disabled{opacity:.4;cursor:not-allowed}
-
-/* ПРЕДЛОЖЕНИЯ */
-
-.proposal{
- margin-top:35px;padding:30px;border:1px solid #623c78;
- background:radial-gradient(ellipse at top right,#351544,#100b15 65%)
-}
-.proposal h3{font-family:Unbounded;font-size:19px;margin-bottom:10px}
-.proposal p{font-size:12px;color:#aaa;line-height:1.8;margin-bottom:20px}
-.proposal button,.submit{
- background:#7130a0;border:1px solid #b65cf0;
- padding:13px 23px;color:white;cursor:pointer;font-size:11px;letter-spacing:1px
-}
-.proposal button:hover,.submit:hover{background:#9844ca}
-
-footer{
- border-top:1px solid #302138;padding:35px;
- text-align:center;color:#766b7e;font-size:10px;letter-spacing:3px
-}
-
-/* МОДАЛЬНОЕ ОКНО */
-
-.modal{
- position:fixed;inset:0;background:#000d;display:none;
- align-items:center;justify-content:center;padding:18px;z-index:50
-}
-.modal.open{display:flex}
-.modal-box{
- width:100%;max-width:440px;background:#130d19;
- border:1px solid #8e4db4;padding:27px;
- box-shadow:0 0 50px #6e2b9b55
-}
-.modal-box h3{font-family:Unbounded;font-size:18px;margin-bottom:10px}
-.modal-box p{font-size:12px;color:#aaa;margin-bottom:20px;line-height:1.6}
-.modal-box input,.modal-box textarea{
- width:100%;background:#09070c;border:1px solid #493253;
- padding:13px;color:white;margin-bottom:12px;outline:none
-}
-.modal-box input:focus,.modal-box textarea:focus{border-color:#b85cff}
-.modal-box textarea{min-height:90px;resize:vertical}
-.modal-actions{display:flex;gap:10px}
-.modal-actions button{flex:1}
-.cancel{background:#211827;border:1px solid #493253;color:#aaa;padding:13px;cursor:pointer}
-.notice{font-size:11px;color:#b88bd1;margin-top:12px;line-height:1.6}
-
-@media(max-width:750px){
- header{padding:0 15px}
- nav{gap:12px}
- nav a{font-size:8px}
- .categories{grid-template-columns:1fr}
- .section{padding:45px 15px}
-}
-@media(max-width:420px){
- .logo{font-size:14px}
- nav{gap:8px}
- nav a{font-size:7px}
- .candidates{grid-template-columns:1fr}
- .hero h1{letter-spacing:-5px}
- .subtitle{letter-spacing:4px}
-}
-</style>
-</head>
-
-<body>
-
-<header>
-<a href="#home" class="logo">ZUG <span>TEAM</span></a>
-<nav>
-<a href="#nominations">Номинации</a>
-<a href="#voting">Голосование</a>
-<a href="#rules">Правила</a>
-</nav>
-</header>
-
-<section class="hero" id="home">
-<div class="hero-content">
-<h1>ZUG <span>TEAM</span></h1>
-<div class="subtitle">ИТОГИ ГОДА</div>
-<div class="description">ГЛАВНАЯ ПРЕМИЯ ZUG TEAM</div>
-<div class="date">24.12.26</div>
-<a href="#nominations" class="main-button">ПЕРЕЙТИ К НОМИНАЦИЯМ →</a>
-</div>
-</section>
-
-<section class="section" id="nominations">
-<div class="label">✦ ZUG TEAM AWARDS / 2026</div>
-<h2>НОМИНАЦИИ</h2>
-<p class="intro">Выбирай своих фаворитов в каждой категории. У каждой номинации можно предложить собственного кандидата.</p>
-
-<div class="categories" id="categories"></div>
-
-<div class="proposal" id="voting">
-<h3>НЕ ХВАТАЕТ НОМИНАЦИИ?</h3>
-<p>Предложи собственную категорию для ZUG TEAM Awards. Организаторы смогут рассмотреть твою идею.</p>
-<button onclick="openModal('category')">＋ ПРЕДЛОЖИТЬ НОМИНАЦИЮ</button>
-</div>
-</section>
-
-<section class="section" id="rules">
-<div class="label">✦ ИНФОРМАЦИЯ</div>
-<h2>ПРАВИЛА</h2>
-<p class="intro">Выбирай кандидата в каждой номинации. Предложения новых кандидатов и номинаций отправляются организаторам на рассмотрение. Правила и сроки голосования будут опубликованы отдельно.</p>
-</section>
-
-<footer>ZUG TEAM AWARDS © 2026</footer>
-
-<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
-<div class="modal-box">
-<h3 id="modal-title">ПРЕДЛОЖЕНИЕ</h3>
-<p id="modal-description"></p>
-
-<form id="proposal-form">
-<input id="proposal-value" placeholder="Вариант" required maxlength="100">
-<textarea id="proposal-reason" placeholder="Комментарий (необязательно)" maxlength="500"></textarea>
-
-<div class="modal-actions">
-<button type="button" class="cancel" onclick="closeModal()">ОТМЕНА</button>
-<button type="submit" class="submit">ОТПРАВИТЬ</button>
-</div>
-</form>
-
-<div class="notice">Предложения пока сохраняются только в этом браузере. После подключения базы данных они будут доступны организаторам.</div>
-</div>
-</div>
-
-<script>
 const nominations = [
 {
  title:"Мем года",
@@ -323,7 +47,20 @@ let activeCategory="";
 let activeType="";
 let expandedCategory=-1;
 
-const selectedCandidates={};
+const VOTES_KEY="zugVotes2026";
+const SELECTED_KEY="zugSelected2026";
+
+function loadData(key){
+ try{
+  const data=JSON.parse(localStorage.getItem(key)||"{}");
+  return data && typeof data==="object" && !Array.isArray(data) ? data : {};
+ }catch(e){
+  return {};
+ }
+}
+
+let savedVotes=loadData(VOTES_KEY);
+let selectedCandidates=loadData(SELECTED_KEY);
 
 function escapeHTML(value){
  return String(value).replace(/[&<>"']/g,char=>({
@@ -346,12 +83,14 @@ function render(){
    card.classList.add("open");
   }
 
-  const people=item.people.map(person=>
-   typeof person==="string"?{name:person,photo:""}:person
-  );
+  const selected=selectedCandidates[index];
+  const voted=savedVotes[index];
+  const hasVoted=Number.isInteger(voted) &&
+   voted>=0 && voted<item.people.length;
 
   card.innerHTML=`
-   <button class="category-toggle" type="button" data-toggle="${index}" aria-expanded="${expandedCategory===index}">
+   <button class="category-toggle" type="button"
+    data-toggle="${index}" aria-expanded="${expandedCategory===index}">
     <div class="category-top">
      <h3>${escapeHTML(item.title)}</h3>
      <span class="number">${String(index+1).padStart(2,"0")}</span>
@@ -361,19 +100,13 @@ function render(){
 
    <div class="category-content">
     <div class="candidates">
-     ${people.map((person,i)=>`
-      <button class="candidate ${selectedCandidates[index]===i?"selected":""}"
-       type="button"
-       data-index="${index}"
-       data-person="${i}">
-
+     ${item.people.map((person,i)=>`
+      <button class="candidate ${selected===i?"selected":""}"
+       type="button" data-index="${index}" data-person="${i}">
        <span class="avatar">
-        ${person.photo
-         ? `<img src="${escapeHTML(person.photo)}" alt="${escapeHTML(person.name)}">`
-         : escapeHTML(person.name.trim().charAt(0).toUpperCase())}
+        ${escapeHTML(person.trim().charAt(0).toUpperCase())}
        </span>
-
-       <span class="candidate-name">${escapeHTML(person.name)}</span>
+       <span class="candidate-name">${escapeHTML(person)}</span>
       </button>
      `).join("")}
     </div>
@@ -383,12 +116,17 @@ function render(){
     </button>
 
     <button class="vote-button" type="button"
-     ${selectedCandidates[index]===undefined?"disabled":""}
-     data-vote="${index}">
-     ${selectedCandidates[index]===undefined
+     data-vote="${index}" ${selected===undefined?"disabled":""}>
+     ${selected===undefined
       ?"ВЫБЕРИТЕ КАНДИДАТА"
-      :"ВЫБРАТЬ: "+escapeHTML(people[selectedCandidates[index]].name)}
+      :(hasVoted?"ИЗМЕНИТЬ ГОЛОС":"ПОДТВЕРДИТЬ ГОЛОС")}
     </button>
+
+    ${hasVoted?`
+     <p class="vote-status">
+      ✓ Ваш голос: ${escapeHTML(item.people[voted])}
+     </p>
+    `:""}
    </div>
   `;
 
@@ -398,9 +136,9 @@ function render(){
 
 render();
 
-categories.addEventListener("click",event=>{
+// ОБРАБОТКА НАЖАТИЙ
 
- // Открытие и закрытие номинации
+categories.addEventListener("click",event=>{
 
  const toggle=event.target.closest("[data-toggle]");
 
@@ -420,6 +158,9 @@ categories.addEventListener("click",event=>{
   const person=Number(candidate.dataset.person);
 
   selectedCandidates[index]=person;
+
+  localStorage.setItem(SELECTED_KEY,JSON.stringify(selectedCandidates));
+
   render();
   return;
  }
@@ -434,12 +175,37 @@ categories.addEventListener("click",event=>{
   return;
  }
 
- // Голосование
+ // Подтверждение голоса
 
  const vote=event.target.closest("[data-vote]");
 
  if(vote && !vote.disabled){
-  alert("Выбор отмечен на странице. Для настоящей отправки и подсчёта голосов нужно подключить серверную базу данных.");
+  const index=Number(vote.dataset.vote);
+  const selected=selectedCandidates[index];
+
+  if(!Number.isInteger(selected) ||
+     selected<0 ||
+     selected>=nominations[index].people.length){
+   alert("Сначала выбери кандидата!");
+   return;
+  }
+
+  const alreadyVoted=Object.prototype.hasOwnProperty.call(savedVotes,index);
+
+  savedVotes[index]=selected;
+
+  try{
+   localStorage.setItem(VOTES_KEY,JSON.stringify(savedVotes));
+
+   render();
+
+   alert(alreadyVoted
+    ?"Твой голос успешно изменён!"
+    :"Твой голос успешно засчитан!");
+
+  }catch(error){
+   alert("Не удалось сохранить голос. Проверь настройки браузера.");
+  }
  }
 });
 
@@ -472,7 +238,7 @@ function closeModal(){
  document.getElementById("modal").classList.remove("open");
 }
 
-// ОТПРАВКА ПРЕДЛОЖЕНИЯ
+// ОТПРАВКА ПРЕДЛОЖЕНИЙ
 
 document.getElementById("proposal-form").addEventListener("submit",event=>{
  event.preventDefault();
@@ -493,9 +259,7 @@ document.getElementById("proposal-form").addEventListener("submit",event=>{
  try{
   const saved=JSON.parse(localStorage.getItem("zugProposals")||"[]");
 
-  if(!Array.isArray(saved)){
-   throw new Error("Некорректные данные");
-  }
+  if(!Array.isArray(saved)) throw new Error();
 
   saved.push(proposal);
   localStorage.setItem("zugProposals",JSON.stringify(saved));
@@ -504,19 +268,14 @@ document.getElementById("proposal-form").addEventListener("submit",event=>{
 
   event.target.reset();
   closeModal();
+
  }catch(error){
-  alert("Не удалось сохранить предложение. Попробуй ещё раз.");
+  alert("Не удалось сохранить предложение.");
  }
 });
 
-// Закрытие по Escape
+// ЗАКРЫТИЕ ОКНА
 
 document.addEventListener("keydown",event=>{
- if(event.key==="Escape"){
-  closeModal();
- }
+ if(event.key==="Escape") closeModal();
 });
-</script>
-
-</body>
-</html>
