@@ -1,281 +1,558 @@
 
+const SUPABASE_URL = "https://lgnxrahiupplfcvccdkx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_RB8WKdBgP914Vh5usP9pWg_Iyz0vYYv";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 const nominations = [
-{
- title:"Мем года",
- people:["Dimasik","iliyxa10","ZguroW_Artems","Lisenok"]
-},
-{
- title:"CS-Игрок года",
- people:["klag27","Ngr1u","Lisenok","Kruntl","iliyxa10"]
-},
-{
- title:"Roblox-Игрок года",
- people:["iliyxa10","Kruntl","Ngr1u","cvinalkogolik"]
-},
-{
- title:"Rust-Игрок года",
- people:["cvinalkogolik","ZguroW_Artems","Ngr1u","iliyxa10","Kruntl"]
-},
-{
- title:"Пара года",
- people:["iliyxa10 & Lerch1k","iliyxa10 & Gorshkov_Grandmaza"]
-},
-{
- title:"Музыкальный вкус года",
- people:[
- "iliyxa10 — Джон Гарик",
- "klag27 — Juice WRLD",
- "cvinalkogolik — Антоха МС (Айда)",
- "ZguroW_Artems — Lil Peep",
- "Zhen8k — Face",
- "Dimasik — MORGENSHTERN"
- ]
-},
-{
- title:"Next Gen",
- people:["Zhen8k","Dimasik","Lerch1k"]
-},
-{
- title:"Absolute King года",
- people:["cvinalkogolik","ZguroW_Artems","Klag27","Ngr1u","iliyxa10","Kruntl","Lisenok"]
-}
+    {title:"Мем года",people:["Dimasik","iliyxa10","ZguroW_Artems","Lisenok"]},
+    {title:"CS-Игрок года",people:["klag27","Ngr1u","Lisenok","Kruntl","iliyxa10"]},
+    {title:"Roblox-Игрок года",people:["iliyxa10","Kruntl","Ngr1u","cvinalkogolik"]},
+    {title:"Rust-Игрок года",people:["cvinalkogolik","ZguroW_Artems","Ngr1u","iliyxa10","Kruntl"]},
+    {title:"Пара года",people:["iliyxa10 & Lerch1k","iliyxa10 & Gorshkov_Grandmaza"]},
+    {title:"Музыкальный вкус года",people:[
+        "iliyxa10 — Джон Гарик",
+        "klag27 — Juice WRLD",
+        "cvinalkogolik — Антоха МС (Айда)",
+        "ZguroW_Artems — Lil Peep",
+        "Zhen8k — Face",
+        "Dimasik — MORGENSHTERN"
+    ]},
+    {title:"Next Gen",people:["Zhen8k","Dimasik","Lerch1k"]},
+    {title:"Absolute King года",people:["cvinalkogolik","ZguroW_Artems","Klag27","Ngr1u","iliyxa10","Kruntl","Lisenok"]}
 ];
 
-const categories=document.getElementById("categories");
+const categories = document.getElementById("categories");
 
-let activeCategory="";
-let activeType="";
-let expandedCategory=-1;
+let activeCategory = "";
+let activeType = "";
+let expandedCategory = -1;
+let savedVotes = {};
+let selectedCandidates = {};
+let userReady = false;
+let adminMode = false;
+let busy = false;
 
-const VOTES_KEY="zugVotes2026";
-const SELECTED_KEY="zugSelected2026";
+const SELECTED_KEY = "zugSelected2026";
 
-function loadData(key){
- try{
-  const data=JSON.parse(localStorage.getItem(key)||"{}");
-  return data && typeof data==="object" && !Array.isArray(data) ? data : {};
- }catch(e){
-  return {};
- }
+function loadData(key) {
+    try {
+        const data = JSON.parse(localStorage.getItem(key) || "{}");
+        return data && typeof data === "object" && !Array.isArray(data) ? data : {};
+    } catch {
+        return {};
+    }
 }
 
-let savedVotes=loadData(VOTES_KEY);
-let selectedCandidates=loadData(SELECTED_KEY);
+selectedCandidates = loadData(SELECTED_KEY);
 
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,char=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
- })[char]);
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[char]);
 }
 
-function render(){
- categories.innerHTML="";
+// ПОДГОТОВКА АВТОРИЗАЦИИ
 
- nominations.forEach((item,index)=>{
-  const card=document.createElement("article");
-  card.className="category";
+async function initializeVoting() {
+    try {
+        let {data:{session}, error} = await db.auth.getSession();
+        if (error) throw error;
 
-  if(expandedCategory===index){
-   card.classList.add("open");
-  }
+        if (!session) {
+            const {error:authError} = await db.auth.signInAnonymously();
+            if (authError) throw authError;
+        }
 
-  const selected=selectedCandidates[index];
-  const voted=savedVotes[index];
-  const hasVoted=Number.isInteger(voted) &&
-   voted>=0 && voted<item.people.length;
+        await loadOwnVotes();
+        userReady = true;
+        render();
+        createAdminButton();
 
-  card.innerHTML=`
-   <button class="category-toggle" type="button"
-    data-toggle="${index}" aria-expanded="${expandedCategory===index}">
-    <div class="category-top">
-     <h3>${escapeHTML(item.title)}</h3>
-     <span class="number">${String(index+1).padStart(2,"0")}</span>
-    </div>
-    <span class="category-arrow">⌄</span>
-   </button>
+        await checkAdmin();
 
-   <div class="category-content">
-    <div class="candidates">
-     ${item.people.map((person,i)=>`
-      <button class="candidate ${selected===i?"selected":""}"
-       type="button" data-index="${index}" data-person="${i}">
-       <span class="avatar">
-        ${escapeHTML(person.trim().charAt(0).toUpperCase())}
-       </span>
-       <span class="candidate-name">${escapeHTML(person)}</span>
-      </button>
-     `).join("")}
-    </div>
-
-    <button class="add-candidate" type="button" data-add="${index}">
-     ＋ ПРЕДЛОЖИТЬ СВОЙ ВАРИАНТ
-    </button>
-
-    <button class="vote-button" type="button"
-     data-vote="${index}" ${selected===undefined?"disabled":""}>
-     ${selected===undefined
-      ?"ВЫБЕРИТЕ КАНДИДАТА"
-      :(hasVoted?"ИЗМЕНИТЬ ГОЛОС":"ПОДТВЕРДИТЬ ГОЛОС")}
-    </button>
-
-    ${hasVoted?`
-     <p class="vote-status">
-      ✓ Ваш голос: ${escapeHTML(item.people[voted])}
-     </p>
-    `:""}
-   </div>
-  `;
-
-  categories.appendChild(card);
- });
+    } catch (error) {
+        console.error(error);
+        alert("Ошибка подключения к голосованию. Проверь настройки Supabase.");
+    }
 }
 
-render();
+// ЗАГРУЗКА СОБСТВЕННЫХ ГОЛОСОВ
+
+async function loadOwnVotes() {
+    const {data, error} = await db
+        .from("zug_votes")
+        .select("nomination,candidate");
+
+    if (error) throw error;
+
+    savedVotes = {};
+
+    data.forEach(vote => {
+        const index = nominations.findIndex(
+            item => item.title === vote.nomination
+        );
+
+        if (index !== -1) {
+            savedVotes[index] = vote.candidate;
+        }
+    });
+}
+
+// ОТОБРАЖЕНИЕ НОМИНАЦИЙ
+
+function render() {
+    categories.innerHTML = "";
+
+    nominations.forEach((item,index) => {
+        const card = document.createElement("article");
+        card.className = "category";
+
+        if (expandedCategory === index) card.classList.add("open");
+
+        const selected = selectedCandidates[index];
+        const voted = savedVotes[index];
+        const hasVoted = typeof voted === "string";
+
+        card.innerHTML = `
+            <button class="category-toggle" type="button"
+                data-toggle="${index}"
+                aria-expanded="${expandedCategory === index}">
+
+                <div class="category-top">
+                    <h3>${escapeHTML(item.title)}</h3>
+                    <span class="number">${String(index+1).padStart(2,"0")}</span>
+                </div>
+                <span class="category-arrow">⌄</span>
+            </button>
+
+            <div class="category-content">
+                <div class="candidates">
+                    ${item.people.map((person,i) => `
+                        <button class="candidate ${selected === i ? "selected" : ""}"
+                            type="button" data-index="${index}" data-person="${i}">
+                            <span class="avatar">${escapeHTML(person.charAt(0).toUpperCase())}</span>
+                            <span class="candidate-name">${escapeHTML(person)}</span>
+                        </button>
+                    `).join("")}
+                </div>
+
+                <button class="add-candidate" type="button" data-add="${index}">
+                    ＋ ПРЕДЛОЖИТЬ СВОЙ ВАРИАНТ
+                </button>
+
+                <button class="vote-button" type="button"
+                    data-vote="${index}"
+                    ${selected === undefined || !userReady || busy ? "disabled" : ""}>
+                    ${selected === undefined
+                        ? "ВЫБЕРИТЕ КАНДИДАТА"
+                        : hasVoted ? "ИЗМЕНИТЬ ГОЛОС" : "ПОДТВЕРДИТЬ ГОЛОС"}
+                </button>
+
+                ${hasVoted ? `
+                    <p class="vote-status">
+                        ✓ Ваш голос: ${escapeHTML(voted)}
+                    </p>
+                ` : ""}
+            </div>
+        `;
+
+        categories.appendChild(card);
+    });
+}
 
 // ОБРАБОТКА НАЖАТИЙ
 
-categories.addEventListener("click",event=>{
+categories.addEventListener("click", async event => {
+    const toggle = event.target.closest("[data-toggle]");
 
- const toggle=event.target.closest("[data-toggle]");
+    if (toggle) {
+        const index = Number(toggle.dataset.toggle);
+        expandedCategory = expandedCategory === index ? -1 : index;
+        render();
+        return;
+    }
 
- if(toggle){
-  const index=Number(toggle.dataset.toggle);
-  expandedCategory=expandedCategory===index?-1:index;
-  render();
-  return;
- }
+    const candidate = event.target.closest(".candidate");
 
- // Выбор кандидата
+    if (candidate) {
+        const index = Number(candidate.dataset.index);
+        selectedCandidates[index] = Number(candidate.dataset.person);
 
- const candidate=event.target.closest(".candidate");
+        localStorage.setItem(SELECTED_KEY,JSON.stringify(selectedCandidates));
+        render();
+        return;
+    }
 
- if(candidate){
-  const index=Number(candidate.dataset.index);
-  const person=Number(candidate.dataset.person);
+    const add = event.target.closest("[data-add]");
 
-  selectedCandidates[index]=person;
+    if (add) {
+        activeCategory = nominations[Number(add.dataset.add)].title;
+        openModal("candidate");
+        return;
+    }
 
-  localStorage.setItem(SELECTED_KEY,JSON.stringify(selectedCandidates));
+    const vote = event.target.closest("[data-vote]");
 
-  render();
-  return;
- }
+    if (vote && !vote.disabled) {
+        const index = Number(vote.dataset.vote);
+        const selected = selectedCandidates[index];
 
- // Предложение кандидата
+        if (!Number.isInteger(selected) ||
+            selected < 0 ||
+            selected >= nominations[index].people.length) {
+            alert("Сначала выбери кандидата!");
+            return;
+        }
 
- const add=event.target.closest("[data-add]");
+        const userResult = await db.auth.getUser();
+        if (userResult.error || !userResult.data.user) {
+            alert("Не удалось определить пользователя.");
+            return;
+        }
 
- if(add){
-  activeCategory=nominations[Number(add.dataset.add)].title;
-  openModal("candidate");
-  return;
- }
+        const candidateName = nominations[index].people[selected];
+        const nominationName = nominations[index].title;
+        const alreadyVoted = Object.hasOwn(savedVotes,index);
 
- // Подтверждение голоса
+        busy = true;
+        render();
 
- const vote=event.target.closest("[data-vote]");
+        try {
+            const {error} = await db.from("zug_votes").upsert({
+                user_id:userResult.data.user.id,
+                nomination:nominationName,
+                candidate:candidateName,
+                updated_at:new Date().toISOString()
+            }, {
+                onConflict:"user_id,nomination"
+            });
 
- if(vote && !vote.disabled){
-  const index=Number(vote.dataset.vote);
-  const selected=selectedCandidates[index];
+            if (error) throw error;
 
-  if(!Number.isInteger(selected) ||
-     selected<0 ||
-     selected>=nominations[index].people.length){
-   alert("Сначала выбери кандидата!");
-   return;
-  }
+            savedVotes[index] = candidateName;
+            alert(alreadyVoted ? "Твой голос изменён!" : "Твой голос засчитан!");
 
-  const alreadyVoted=Object.prototype.hasOwnProperty.call(savedVotes,index);
+        } catch (error) {
+            console.error(error);
+            alert("Ошибка сохранения голоса: " + error.message);
+            await loadOwnVotes();
 
-  savedVotes[index]=selected;
-
-  try{
-   localStorage.setItem(VOTES_KEY,JSON.stringify(savedVotes));
-
-   render();
-
-   alert(alreadyVoted
-    ?"Твой голос успешно изменён!"
-    :"Твой голос успешно засчитан!");
-
-  }catch(error){
-   alert("Не удалось сохранить голос. Проверь настройки браузера.");
-  }
- }
+        } finally {
+            busy = false;
+            render();
+        }
+    }
 });
 
-// МОДАЛЬНОЕ ОКНО
+// ПРЕДЛОЖЕНИЯ
 
-function openModal(type){
- const modal=document.getElementById("modal");
- const title=document.getElementById("modal-title");
- const desc=document.getElementById("modal-description");
- const value=document.getElementById("proposal-value");
+function openModal(type) {
+    const modal = document.getElementById("modal");
+    const title = document.getElementById("modal-title");
+    const desc = document.getElementById("modal-description");
+    const value = document.getElementById("proposal-value");
 
- activeType=type;
+    activeType = type;
 
- if(type==="candidate"){
-  title.textContent="ПРЕДЛОЖИТЬ КАНДИДАТА";
-  desc.textContent="Номинация: "+activeCategory+". Напиши ник или имя кандидата.";
-  value.placeholder="Ник или имя кандидата";
- }else{
-  activeCategory="";
-  title.textContent="НОВАЯ НОМИНАЦИЯ";
-  desc.textContent="Предложи собственную номинацию для премии.";
-  value.placeholder="Название номинации";
- }
+    if (type === "candidate") {
+        title.textContent = "ПРЕДЛОЖИТЬ КАНДИДАТА";
+        desc.textContent = "Номинация: " + activeCategory + ". Напиши ник или имя кандидата.";
+        value.placeholder = "Ник или имя кандидата";
+    } else {
+        activeCategory = "";
+        title.textContent = "НОВАЯ НОМИНАЦИЯ";
+        desc.textContent = "Предложи собственную номинацию.";
+        value.placeholder = "Название номинации";
+    }
 
- modal.classList.add("open");
- value.focus();
+    modal.classList.add("open");
+    value.focus();
 }
 
-function closeModal(){
- document.getElementById("modal").classList.remove("open");
+function closeModal() {
+    document.getElementById("modal").classList.remove("open");
 }
 
-// ОТПРАВКА ПРЕДЛОЖЕНИЙ
+document.getElementById("proposal-form").addEventListener("submit", async event => {
+    event.preventDefault();
 
-document.getElementById("proposal-form").addEventListener("submit",event=>{
- event.preventDefault();
+    const value = document.getElementById("proposal-value").value.trim();
+    const reason = document.getElementById("proposal-reason").value.trim();
 
- const proposal={
-  type:activeType==="candidate"?"Кандидат":"Номинация",
-  category:activeCategory,
-  value:document.getElementById("proposal-value").value.trim(),
-  reason:document.getElementById("proposal-reason").value.trim(),
-  date:new Date().toISOString()
- };
+    if (!value) {
+        alert("Заполни обязательное поле.");
+        return;
+    }
 
- if(!proposal.value){
-  alert("Заполни обязательное поле.");
-  return;
- }
+    if (!userReady) {
+        alert("Система ещё загружается.");
+        return;
+    }
 
- try{
-  const saved=JSON.parse(localStorage.getItem("zugProposals")||"[]");
+    try {
+        const {data:{user},error:userError} = await db.auth.getUser();
+        if (userError || !user) throw userError || new Error("Нет пользователя");
 
-  if(!Array.isArray(saved)) throw new Error();
+        const {error} = await db.from("zug_proposals").insert({
+            user_id:user.id,
+            type:activeType === "candidate" ? "Кандидат" : "Номинация",
+            category:activeCategory || null,
+            value,
+            reason
+        });
 
-  saved.push(proposal);
-  localStorage.setItem("zugProposals",JSON.stringify(saved));
+        if (error) throw error;
 
-  alert("Предложение сохранено в этом браузере. Спасибо!");
+        alert("Предложение успешно отправлено!");
+        event.target.reset();
+        closeModal();
 
-  event.target.reset();
-  closeModal();
-
- }catch(error){
-  alert("Не удалось сохранить предложение.");
- }
+    } catch (error) {
+        console.error(error);
+        alert("Не удалось отправить предложение: " + error.message);
+    }
 });
+
+// АДМИН-ПАНЕЛЬ
+
+function createAdminButton() {
+    if (document.getElementById("zug-admin-button")) return;
+
+    const button = document.createElement("button");
+    button.id = "zug-admin-button";
+    button.textContent = "⚙ АДМИН-ПАНЕЛЬ";
+    button.style.cssText = `
+        position:fixed;bottom:20px;right:20px;z-index:9999;
+        padding:13px 20px;background:#202020;color:white;
+        border:1px solid #555;border-radius:8px;
+        cursor:pointer;font-weight:bold;
+    `;
+
+    button.onclick = adminMode ? openAdminPanel : adminLogin;
+    document.body.appendChild(button);
+}
+
+async function adminLogin() {
+    const email = prompt("Введите почту администратора:");
+    if (!email) return;
+
+    const password = prompt("Введите пароль администратора:");
+    if (!password) return;
+
+    try {
+        const {error} = await db.auth.signInWithPassword({email,password});
+        if (error) throw error;
+
+        const isAdmin = await checkAdmin();
+
+        if (!isAdmin) {
+            alert("У этого аккаунта нет прав администратора.");
+            await db.auth.signOut();
+            await db.auth.signInAnonymously();
+            await loadOwnVotes();
+            render();
+            return;
+        }
+
+        alert("Добро пожаловать в админ-панель!");
+        openAdminPanel();
+
+    } catch (error) {
+        alert("Ошибка авторизации: " + error.message);
+    }
+}
+
+async function checkAdmin() {
+    const {data,error} = await db.rpc("is_zug_admin");
+
+    adminMode = !error && data === true;
+
+    const button = document.getElementById("zug-admin-button");
+
+    if (button) {
+        button.textContent = adminMode ? "⚙ ПАНЕЛЬ УПРАВЛЕНИЯ" : "⚙ АДМИН-ПАНЕЛЬ";
+        button.onclick = adminMode ? openAdminPanel : adminLogin;
+    }
+
+    return adminMode;
+}
+
+async function openAdminPanel() {
+    if (!adminMode) {
+        alert("Нет доступа.");
+        return;
+    }
+
+    let panel = document.getElementById("zug-admin-panel");
+
+    if (!panel) {
+        panel = document.createElement("div");
+        panel.id = "zug-admin-panel";
+        panel.style.cssText = `
+            position:fixed;inset:0;z-index:10000;
+            background:#090909;color:white;overflow-y:auto;
+            padding:30px;box-sizing:border-box;
+            font-family:Arial,sans-serif;
+        `;
+        document.body.appendChild(panel);
+    }
+
+    panel.innerHTML = `
+        <div style="max-width:1050px;margin:auto">
+            <div style="display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap">
+                <div>
+                    <h1 style="margin:0">SLAYZUG ADMIN</h1>
+                    <p style="color:#888">Панель управления премией 2026</p>
+                </div>
+                <button id="zug-admin-close">ЗАКРЫТЬ</button>
+            </div>
+            <div id="zug-admin-content" style="margin-top:25px">Загрузка статистики...</div>
+            <button id="zug-admin-logout" style="margin-top:30px">ВЫЙТИ ИЗ АККАУНТА</button>
+        </div>
+    `;
+
+    document.getElementById("zug-admin-close").onclick = () => panel.remove();
+    document.getElementById("zug-admin-logout").onclick = async () => {
+        await db.auth.signOut();
+        adminMode = false;
+        savedVotes = {};
+        await db.auth.signInAnonymously();
+        await loadOwnVotes();
+        render();
+        panel.remove();
+        createAdminButton();
+    };
+
+    await loadAdminStats();
+}
+
+async function loadAdminStats() {
+    const content = document.getElementById("zug-admin-content");
+    if (!content || !adminMode) return;
+
+    const [votesResult,proposalsResult] = await Promise.all([
+        db.from("zug_votes").select("user_id,nomination,candidate,created_at,updated_at"),
+        db.from("zug_proposals").select("*").order("created_at",{ascending:false})
+    ]);
+
+    if (votesResult.error || proposalsResult.error) {
+        content.innerHTML = "<p>Ошибка загрузки данных. Проверь права администратора.</p>";
+        return;
+    }
+
+    const votes = votesResult.data;
+    const proposals = proposalsResult.data;
+
+    const voters = new Set(votes.map(v => v.user_id)).size;
+
+    let html = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+            ${[
+                ["Всего голосов",votes.length],
+                ["Уникальных участников",voters],
+                ["Номинаций",nominations.length],
+                ["Предложений",proposals.length]
+            ].map(([name,value]) => `
+                <div style="background:#181818;padding:20px;border:1px solid #333;border-radius:10px">
+                    <div style="color:#999">${name}</div>
+                    <h2 style="margin-bottom:0">${value}</h2>
+                </div>
+            `).join("")}
+        </div>
+        <h2 style="margin-top:35px">Результаты голосования</h2>
+    `;
+
+    nominations.forEach(nomination => {
+        const categoryVotes = votes.filter(v => v.nomination === nomination.title);
+        const counts = {};
+
+        nomination.people.forEach(person => counts[person] = 0);
+
+        categoryVotes.forEach(vote => {
+            if (Object.hasOwn(counts,vote.candidate)) {
+                counts[vote.candidate]++;
+            }
+        });
+
+        const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+        const total = categoryVotes.length;
+
+        html += `
+            <section style="background:#151515;border:1px solid #333;border-radius:10px;padding:20px;margin-top:15px">
+                <h3>${escapeHTML(nomination.title)}</h3>
+                <p style="color:#999">Всего голосов: ${total}</p>
+                ${sorted.map(([name,count]) => {
+                    const percent = total ? Math.round(count / total * 100) : 0;
+                    return `
+                        <div style="margin:15px 0">
+                            <div style="display:flex;justify-content:space-between;gap:10px">
+                                <span>${escapeHTML(name)}</span>
+                                <b>${count} (${percent}%)</b>
+                            </div>
+                            <div style="height:8px;background:#333;border-radius:10px;margin-top:7px;overflow:hidden">
+                                <div style="height:100%;width:${percent}%;background:#65db8a"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join("")}
+            </section>
+        `;
+    });
+
+    html += `
+        <h2 style="margin-top:35px">Последние голоса</h2>
+        <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;text-align:left">
+                <thead><tr>
+                    <th style="padding:10px">Номинация</th>
+                    <th>Кандидат</th>
+                    <th>Участник ID</th>
+                    <th>Дата</th>
+                </tr></thead>
+                <tbody>
+                    ${votes.slice().sort((a,b) => new Date(b.updated_at)-new Date(a.updated_at)).slice(0,100).map(v => `
+                        <tr style="border-top:1px solid #333">
+                            <td style="padding:10px">${escapeHTML(v.nomination)}</td>
+                            <td>${escapeHTML(v.candidate)}</td>
+                            <td>${escapeHTML(v.user_id.slice(0,8))}…</td>
+                            <td>${new Date(v.updated_at || v.created_at).toLocaleString("ru-RU")}</td>
+                        </tr>
+                    `).join("")}
+                </tbody>
+            </table>
+        </div>
+
+        <h2 style="margin-top:35px">Предложения пользователей</h2>
+    `;
+
+    if (!proposals.length) {
+        html += "<p style='color:#999'>Пока предложений нет.</p>";
+    } else {
+        html += proposals.map(p => `
+            <div style="padding:15px;background:#181818;border:1px solid #333;border-radius:8px;margin:10px 0">
+                <b>${escapeHTML(p.type)}: ${escapeHTML(p.value)}</b>
+                <p style="color:#aaa">${escapeHTML(p.category || "Без номинации")}</p>
+                <p>${escapeHTML(p.reason || "Без комментария")}</p>
+                <small style="color:#777">${new Date(p.created_at).toLocaleString("ru-RU")}</small>
+            </div>
+        `).join("");
+    }
+
+    content.innerHTML = html;
+}
 
 // ЗАКРЫТИЕ ОКНА
 
-document.addEventListener("keydown",event=>{
- if(event.key==="Escape") closeModal();
+document.addEventListener("keydown",event => {
+    if (event.key === "Escape") closeModal();
 });
+
+// ЗАПУСК
+
+render();
+initializeVoting();
