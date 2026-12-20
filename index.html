@@ -7,7 +7,6 @@
 <title>SlayZugTeam26 — Awards 2026</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Unbounded:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -26,7 +25,6 @@
 }
 
 *{box-sizing:border-box}
-
 html{scroll-behavior:smooth}
 
 body{
@@ -51,7 +49,6 @@ body:before{
 }
 
 button,input,textarea{font-family:inherit}
-
 button{-webkit-tap-highlight-color:transparent}
 
 header{
@@ -70,8 +67,7 @@ header{
  linear-gradient(180deg,#100a17,#08070b);
 }
 
-header:before,
-header:after{
+header:before,header:after{
  content:"";
  position:absolute;
  width:550px;
@@ -87,9 +83,7 @@ header:after{
  animation:rotate 45s linear infinite;
 }
 
-@keyframes rotate{
- to{transform:rotate(360deg)}
-}
+@keyframes rotate{to{transform:rotate(360deg)}}
 
 .logo{
  color:var(--light);
@@ -151,10 +145,7 @@ main{
  text-transform:uppercase;
 }
 
-.muted{
- color:var(--muted);
- font-size:12px;
-}
+.muted{color:var(--muted);font-size:12px}
 
 /* НОМИНАЦИИ */
 
@@ -206,27 +197,29 @@ main{
 
 .nomination-top{
  display:flex;
- justify-content:space-between;
- align-items:flex-start;
+ justify-content:flex-end;
+ align-items:center;
 }
 
-.nomination-icon{
- width:57px;
- height:57px;
- display:grid;
- place-items:center;
- font-size:27px;
- border-radius:12px;
- border:1px solid rgba(185,133,255,.3);
- background:linear-gradient(145deg,#37204e,#1b1127);
- box-shadow:0 5px 20px rgba(135,68,210,.13);
-}
-
-.nomination-number{
- color:#9274b0;
- font-size:11px;
- font-weight:800;
+.nomination-choice-label{
+ color:#a98abf;
+ font-size:9px;
+ font-weight:900;
  letter-spacing:2px;
+}
+
+.nomination-choice{
+ color:#f0e5ff;
+ font-size:14px;
+ font-weight:800;
+ margin-top:8px;
+ overflow-wrap:anywhere;
+ line-height:1.5;
+}
+
+.nomination-choice.empty{
+ color:#776b83;
+ font-weight:600;
 }
 
 .nomination-title{
@@ -257,20 +250,47 @@ main{
  transition:.2s;
 }
 
-.nomination-card:hover .nomination-arrow{
- transform:translateX(5px);
+.nomination-card:hover .nomination-arrow{transform:translateX(5px)}
+
+/* ГЛАВНАЯ НОМИНАЦИЯ */
+
+.nomination-card.king-card{
+ grid-column:1/-1;
+ min-height:245px;
+ padding:30px;
+ border-color:rgba(190,145,255,.55);
+ background:
+ radial-gradient(ellipse at 85% 15%,rgba(160,91,255,.28),transparent 55%),
+ radial-gradient(ellipse at 0% 100%,rgba(111,48,183,.17),transparent 60%),
+ linear-gradient(120deg,#21132f,#100b17 75%);
+ box-shadow:0 0 35px rgba(133,69,204,.10);
+}
+
+.king-card .nomination-title{
+ font-size:clamp(21px,4vw,30px);
+ margin-top:18px;
+}
+
+.king-card .nomination-choice{
+ font-size:17px;
+}
+
+.king-label{
+ display:inline-block;
+ color:#e0c6ff;
+ font-size:9px;
+ font-weight:900;
+ letter-spacing:3px;
+ padding:9px 13px;
+ border:1px solid rgba(194,148,255,.35);
+ background:rgba(139,77,204,.15);
+ border-radius:5px;
 }
 
 /* СТРАНИЦА НОМИНАЦИИ */
 
-#nomination-page{
- display:none;
- animation:pageIn .35s ease;
-}
-
-#nomination-page.active{
- display:block;
-}
+#nomination-page{display:none;animation:pageIn .35s ease}
+#nomination-page.active{display:block}
 
 @keyframes pageIn{
  from{opacity:0;transform:translateY(12px)}
@@ -330,6 +350,8 @@ main{
  line-height:1.8;
 }
 
+/* СПИСОК КАНДИДАТОВ */
+
 .candidates{
  display:grid;
  grid-template-columns:repeat(3,minmax(0,1fr));
@@ -361,25 +383,6 @@ main{
  box-shadow:0 10px 30px rgba(111,52,180,.13);
 }
 
-.candidate.selected{
- border-color:#bd8cff;
- background:
- radial-gradient(ellipse at 50% 20%,rgba(164,104,255,.24),transparent 70%),
- #1a1025;
- box-shadow:0 0 25px rgba(151,85,232,.17);
-}
-
-.candidate.selected:after{
- content:"✓ ВЫБРАН";
- position:absolute;
- top:12px;
- right:12px;
- color:#d5b7ff;
- font-size:8px;
- font-weight:900;
- letter-spacing:1px;
-}
-
 .candidate-avatar{
  width:115px;
  height:115px;
@@ -392,7 +395,6 @@ main{
  overflow:hidden;
 }
 
-/* АНОНИМНЫЙ СИЛУЭТ */
 .candidate-avatar svg{
  width:75px;
  height:75px;
@@ -414,6 +416,76 @@ main{
  letter-spacing:2px;
  margin-top:7px;
  font-weight:700;
+}
+
+/* ВЫБРАННЫЙ КАНДИДАТ */
+
+.selected-candidate{
+ max-width:650px;
+ margin:0 auto 25px;
+ padding:40px 25px;
+ text-align:center;
+ border:1px solid rgba(190,145,255,.45);
+ border-radius:15px;
+ background:
+ radial-gradient(ellipse at 50% 0%,rgba(151,82,224,.23),transparent 70%),
+ linear-gradient(145deg,#1c1228,#100c16);
+ box-shadow:0 10px 40px rgba(105,52,165,.12);
+}
+
+.selected-candidate .candidate-avatar{
+ width:130px;
+ height:130px;
+ margin:0 auto 22px;
+}
+
+.selected-candidate .candidate-avatar svg{
+ width:85px;
+ height:85px;
+}
+
+.selected-candidate-label{
+ color:#b995e6;
+ font-size:10px;
+ font-weight:900;
+ letter-spacing:3px;
+ margin-bottom:13px;
+}
+
+.selected-candidate-name{
+ font-family:'Unbounded',sans-serif;
+ font-size:clamp(23px,5vw,38px);
+ font-weight:800;
+ line-height:1.4;
+ overflow-wrap:anywhere;
+ color:#f5edff;
+}
+
+.selected-candidate-caption{
+ color:#8f829d;
+ font-size:10px;
+ letter-spacing:2px;
+ margin-top:12px;
+}
+
+.change-choice-button{
+ display:block;
+ margin:22px auto 0;
+ padding:9px 15px;
+ color:#c7a5ef;
+ background:#21172d;
+ border:1px solid rgba(177,116,255,.3);
+ border-radius:6px;
+ cursor:pointer;
+ font-size:10px;
+ font-weight:800;
+ letter-spacing:1px;
+ transition:.2s;
+}
+
+.change-choice-button:hover{
+ background:#342044;
+ border-color:#a56aff;
 }
 
 .vote-button{
@@ -467,10 +539,7 @@ main{
  padding:15px;
 }
 
-.modal.open{
- display:flex;
- animation:pageIn .2s ease;
-}
+.modal.open{display:flex;animation:pageIn .2s ease}
 
 .modal-box{
  width:100%;
@@ -494,8 +563,7 @@ main{
  line-height:1.8;
 }
 
-.modal-box input,
-.modal-box textarea{
+.modal-box input,.modal-box textarea{
  width:100%;
  padding:15px;
  margin:8px 0 13px;
@@ -507,26 +575,11 @@ main{
  outline:none;
 }
 
-.modal-box input:focus,
-.modal-box textarea:focus{
- border-color:#a66aff;
-}
+.modal-box input:focus,.modal-box textarea:focus{border-color:#a66aff}
+.modal-box textarea{min-height:100px;resize:vertical}
+.modal-box input::placeholder,.modal-box textarea::placeholder{color:#70657b}
 
-.modal-box textarea{
- min-height:100px;
- resize:vertical;
-}
-
-.modal-box input::placeholder,
-.modal-box textarea::placeholder{
- color:#70657b;
-}
-
-.modal-actions{
- display:flex;
- gap:10px;
- margin-top:8px;
-}
+.modal-actions{display:flex;gap:10px;margin-top:8px}
 
 .modal-actions button{
  flex:1;
@@ -539,15 +592,8 @@ main{
  letter-spacing:1px;
 }
 
-.submit{
- background:linear-gradient(110deg,#8e4bda,#b17aff);
- color:white;
-}
-
-.cancel{
- background:#28202f;
- color:#c6b9d1;
-}
+.submit{background:linear-gradient(110deg,#8e4bda,#b17aff);color:white}
+.cancel{background:#28202f;color:#c6b9d1}
 
 /* ADMIN */
 
@@ -569,9 +615,7 @@ main{
  box-shadow:0 5px 25px rgba(0,0,0,.4);
 }
 
-.admin-trigger:hover{
- background:#28163d;
-}
+.admin-trigger:hover{background:#28163d}
 
 .admin-screen{
  display:none;
@@ -584,10 +628,7 @@ main{
  padding:30px 20px;
 }
 
-.admin-inner{
- max-width:1100px;
- margin:auto;
-}
+.admin-inner{max-width:1100px;margin:auto}
 
 .admin-top{
  display:flex;
@@ -690,9 +731,7 @@ th,td{
 }
 
 th{color:#c59aff}
-
 td{color:#c9bfce}
-
 .table-wrap{overflow-x:auto}
 
 .proposal{
@@ -700,28 +739,25 @@ td{color:#c9bfce}
  border-bottom:1px solid #30243b;
 }
 
+footer{
+ text-align:center;
+ padding:25px 15px;
+ color:#64576f;
+ font-size:9px;
+ letter-spacing:2px;
+ border-top:1px solid var(--border);
+}
+
 @media(max-width:700px){
  #categories{grid-template-columns:1fr}
-
- .candidates{
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:11px;
- }
-
+ .candidates{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
  .candidate{min-height:210px}
-
- .candidate-avatar{
-  width:95px;
-  height:95px;
- }
-
+ .candidate-avatar{width:95px;height:95px}
  header{min-height:330px}
-
  h1{letter-spacing:-2px}
-
  main{padding:40px 15px 70px}
-
  .admin-screen{padding:20px 12px}
+ .nomination-card.king-card{min-height:220px;padding:24px}
 }
 
 @media(max-width:380px){
@@ -755,24 +791,16 @@ td{color:#c9bfce}
   Подключение к системе голосования...
  </div>
 
- <!-- ГЛАВНАЯ СТРАНИЦА -->
  <section id="home-page">
-
   <div class="section-heading">
    <h2>НОМИНАЦИИ</h2>
    <p>Выбери категорию, чтобы перейти к участникам</p>
   </div>
-
   <div id="categories"></div>
-
  </section>
 
- <!-- СТРАНИЦА ОТДЕЛЬНОЙ НОМИНАЦИИ -->
  <section id="nomination-page">
-
-  <button class="back-button" id="back-button">
-   ← ВСЕ НОМИНАЦИИ
-  </button>
+  <button class="back-button" id="back-button">← ВСЕ НОМИНАЦИИ</button>
 
   <div class="nomination-header">
    <div class="nomination-header-icon" id="page-icon">🏆</div>
@@ -787,18 +815,14 @@ td{color:#c9bfce}
   </button>
 
   <div id="vote-status"></div>
-
  </section>
 
 </main>
 
-<footer>
- SLAYZUG TEAM © 2026 · ALL RIGHTS RESERVED
-</footer>
+<footer>SLAYZUG TEAM © 2026 · ALL RIGHTS RESERVED</footer>
 
 <button class="admin-trigger" id="admin-trigger">⚙ ADMIN</button>
 
-<!-- ОКНО ПРЕДЛОЖЕНИЙ -->
 <div class="modal" id="proposal-modal">
  <div class="modal-box">
   <h2 id="modal-title">ПРЕДЛОЖЕНИЕ</h2>
@@ -807,7 +831,6 @@ td{color:#c9bfce}
   <form id="proposal-form">
    <input id="proposal-value" placeholder="Ник или название" maxlength="100" required>
    <textarea id="proposal-reason" placeholder="Комментарий (необязательно)" maxlength="500"></textarea>
-
    <div class="modal-actions">
     <button class="cancel" type="button" id="modal-cancel">ОТМЕНА</button>
     <button class="submit" type="submit">ОТПРАВИТЬ</button>
@@ -816,27 +839,21 @@ td{color:#c9bfce}
  </div>
 </div>
 
-<!-- АДМИН-ПАНЕЛЬ -->
 <div class="admin-screen" id="admin-screen">
  <div class="admin-inner">
-
   <div class="admin-top">
    <div>
     <div class="logo">RESTRICTED ACCESS</div>
     <h2>SLAYZUG ADMIN PANEL</h2>
     <div class="muted">Управление премией 2026</div>
    </div>
-
    <button class="admin-button" id="admin-close">ЗАКРЫТЬ</button>
   </div>
 
-  <div id="admin-content">
-   <p class="muted">Загрузка данных...</p>
-  </div>
+  <div id="admin-content"><p class="muted">Загрузка данных...</p></div>
 
   <button class="admin-button" id="admin-refresh">↻ ОБНОВИТЬ СТАТИСТИКУ</button>
   <button class="admin-button" id="admin-logout">ВЫЙТИ ИЗ АДМИН-АККАУНТА</button>
-
  </div>
 </div>
 
@@ -864,6 +881,8 @@ const nominations = [
  {title:"Absolute King года",icon:"👑",people:["cvinalkogolik","ZguroW_Artems","Klag27","Ngr1u","iliyxa10","Kruntl","Lisenok"]}
 ];
 
+const KING_INDEX = 7;
+
 const categories = document.getElementById("categories");
 const statusBox = document.getElementById("connection-status");
 const homePage = document.getElementById("home-page");
@@ -876,16 +895,13 @@ let currentCategory = -1;
 let userReady = false;
 let busy = false;
 let adminMode = false;
+let editingChoice = false;
 
 const SELECTED_KEY = "zugSelected2026";
 
 function escapeHTML(value){
  return String(value).replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  })[c]);
 }
 
@@ -898,8 +914,6 @@ function loadSelected(){
 
 selectedCandidates = loadSelected();
 
-/* АНОНИМНЫЙ ЧЕЛОВЕЧЕК */
-
 function anonymousAvatar(){
  return `
   <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -911,23 +925,45 @@ function anonymousAvatar(){
 
 /* ГЛАВНАЯ СТРАНИЦА */
 
+function getChoiceLabel(index){
+ if(typeof savedVotes[index]==="string")return savedVotes[index];
+
+ const selected = selectedCandidates[index];
+
+ if(Number.isInteger(selected)&&nominations[index].people[selected]){
+  return nominations[index].people[selected];
+ }
+
+ return "Ещё не выбран";
+}
+
 function render(){
  categories.innerHTML = "";
 
- nominations.forEach((item,index)=>{
+ const order = nominations.map((item,index)=>({item,index}))
+  .sort((a,b)=>(a.index===KING_INDEX?-1:b.index===KING_INDEX?1:0));
+
+ order.forEach(({item,index})=>{
   const card = document.createElement("article");
-  card.className = "nomination-card";
+  card.className = "nomination-card"+(index===KING_INDEX?" king-card":"");
   card.dataset.open = index;
+
+  const choice = getChoiceLabel(index);
+  const hasChoice = choice!=="Ещё не выбран";
 
   card.innerHTML = `
    <div class="nomination-top">
-    <div class="nomination-icon">${item.icon}</div>
-    <span class="nomination-number">${String(index+1).padStart(2,"0")}</span>
+    ${index===KING_INDEX
+     ?'<span class="king-label">★ ГЛАВНАЯ НОМИНАЦИЯ</span>'
+     :''}
+    <div>
+     <div class="nomination-choice-label">ВАШ ВЫБОР</div>
+     <div class="nomination-choice ${hasChoice?"":"empty"}">${escapeHTML(choice)}</div>
+    </div>
    </div>
 
    <div>
     <div class="nomination-title">${escapeHTML(item.title)}</div>
-
     <div class="nomination-bottom">
      <span>ОТКРЫТЬ НОМИНАЦИЮ</span>
      <span class="nomination-arrow">→</span>
@@ -945,6 +981,7 @@ function openNomination(index){
  if(index<0||index>=nominations.length)return;
 
  currentCategory = index;
+ editingChoice = false;
 
  homePage.style.display = "none";
  nominationPage.classList.add("active");
@@ -955,24 +992,20 @@ function openNomination(index){
  document.getElementById("page-icon").textContent = item.icon;
 
  renderCandidates();
-
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-/* ВОЗВРАТ К НОМИНАЦИЯМ */
-
 function backToHome(){
  currentCategory = -1;
-
  nominationPage.classList.remove("active");
  homePage.style.display = "block";
-
+ render();
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
 document.getElementById("back-button").onclick = backToHome;
 
-/* КАНДИДАТЫ */
+/* КАНДИДАТЫ И ВЫБРАННЫЙ КАНДИДАТ */
 
 function renderCandidates(){
  if(currentCategory<0)return;
@@ -983,47 +1016,70 @@ function renderCandidates(){
 
  candidatesBox.innerHTML = "";
 
- item.people.forEach((person,index)=>{
-  const button = document.createElement("button");
+ const hasSelection =
+  Number.isInteger(selected)&&item.people[selected]!==undefined;
 
-  button.type = "button";
-  button.className = "candidate"+(selected===index?" selected":"");
+ if(hasSelection&&!editingChoice){
+  const person = item.people[selected];
 
-  button.innerHTML = `
-   <div class="candidate-avatar">
-    ${anonymousAvatar()}
+  candidatesBox.innerHTML = `
+   <div class="selected-candidate">
+    <div class="selected-candidate-label">ВАШ ВЫБОР</div>
+    <div class="candidate-avatar">${anonymousAvatar()}</div>
+    <div class="selected-candidate-name">${escapeHTML(person)}</div>
+    <div class="selected-candidate-caption">НОМИНАНТ</div>
+    <button class="change-choice-button" id="change-choice-button">
+     ИЗМЕНИТЬ ВЫБОР
+    </button>
    </div>
-
-   <div class="candidate-name">${escapeHTML(person)}</div>
-   <div class="candidate-label">NOMINEE</div>
   `;
 
-  button.onclick = ()=>{
-   if(busy)return;
-
-   selectedCandidates[currentCategory] = index;
-   localStorage.setItem(SELECTED_KEY,JSON.stringify(selectedCandidates));
-
+  document.getElementById("change-choice-button").onclick = ()=>{
+   editingChoice = true;
    renderCandidates();
   };
 
-  candidatesBox.appendChild(button);
- });
+ }else{
+  item.people.forEach((person,index)=>{
+   const button = document.createElement("button");
+
+   button.type = "button";
+   button.className = "candidate";
+
+   button.innerHTML = `
+    <div class="candidate-avatar">${anonymousAvatar()}</div>
+    <div class="candidate-name">${escapeHTML(person)}</div>
+    <div class="candidate-label">NOMINEE</div>
+   `;
+
+   button.onclick = ()=>{
+    if(busy)return;
+
+    selectedCandidates[currentCategory] = index;
+    localStorage.setItem(SELECTED_KEY,JSON.stringify(selectedCandidates));
+
+    editingChoice = false;
+    renderCandidates();
+   };
+
+   candidatesBox.appendChild(button);
+  });
+ }
 
  const voteButton = document.getElementById("vote-button");
 
- voteButton.disabled = selected===undefined||!userReady||busy;
+ voteButton.disabled = !hasSelection||!userReady||busy;
 
  voteButton.textContent =
-  selected===undefined
+  !hasSelection
    ?"ВЫБЕРИТЕ КАНДИДАТА"
    :Object.hasOwn(savedVotes,currentCategory)
-    ?"ИЗМЕНИТЬ ГОЛОС"
+    ?"ПОДТВЕРДИТЬ ИЗМЕНЕНИЕ ГОЛОСА"
     :"ПОДТВЕРДИТЬ ГОЛОС";
 
  document.getElementById("vote-status").innerHTML =
   typeof voted==="string"
-   ?`<p class="vote-status">✓ Ваш голос: ${escapeHTML(voted)}</p>`
+   ?`<p class="vote-status">✓ Ваш голос засчитан: ${escapeHTML(voted)}</p>`
    :"";
 }
 
@@ -1042,11 +1098,11 @@ async function initialize(){
   await loadOwnVotes();
 
   userReady = true;
-
   statusBox.textContent = "● Система голосования подключена";
   statusBox.style.color = "#bd91ff";
 
   render();
+  if(currentCategory!==-1)renderCandidates();
 
  }catch(error){
   console.error(error);
@@ -1063,8 +1119,18 @@ async function loadOwnVotes(){
 
  data.forEach(v=>{
   const index = nominations.findIndex(n=>n.title===v.nomination);
-  if(index!==-1)savedVotes[index]=v.candidate;
+
+  if(index!==-1){
+   savedVotes[index]=v.candidate;
+
+   const candidateIndex = nominations[index].people.indexOf(v.candidate);
+   if(candidateIndex!==-1){
+    selectedCandidates[index]=candidateIndex;
+   }
+  }
  });
+
+ localStorage.setItem(SELECTED_KEY,JSON.stringify(selectedCandidates));
 }
 
 /* ГОЛОСОВАНИЕ */
@@ -1108,14 +1174,13 @@ document.getElementById("vote-button").onclick = async()=>{
 
  }catch(error){
   console.error(error);
-
   alert("Не удалось сохранить голос: "+error.message);
 
-  try{
-   await loadOwnVotes();
-  }catch{}
+  try{await loadOwnVotes();}catch{}
  }finally{
   busy = false;
+
+  render();
 
   if(currentCategory===index){
    renderCandidates();
@@ -1180,7 +1245,6 @@ document.getElementById("proposal-form").addEventListener("submit",async event=>
   if(error)throw error;
 
   alert("Предложение отправлено!");
-
   event.target.reset();
   closeProposal();
 
@@ -1245,7 +1309,6 @@ async function adminLogin(){
 
   adminMode = true;
   adminScreen.style.display = "block";
-
   await loadAdminStats();
 
  }catch(error){
@@ -1278,7 +1341,6 @@ async function loadAdminStats(){
     <div class="stat-card"><small>Номинаций</small><strong>${nominations.length}</strong></div>
     <div class="stat-card"><small>Предложений</small><strong>${proposals.length}</strong></div>
    </div>
-
    <h2>Результаты голосования</h2>
   `;
 
@@ -1375,7 +1437,6 @@ async function loadAdminStats(){
 
  }catch(error){
   console.error(error);
-
   adminContent.innerHTML =
    `<p style="color:#ff7777">Ошибка: ${escapeHTML(error.message)}</p>`;
  }
@@ -1393,7 +1454,6 @@ document.getElementById("admin-logout").onclick = async()=>{
   await db.auth.signInAnonymously();
   await loadOwnVotes();
   render();
-
  }catch(error){
   alert("Не удалось вернуться к голосованию: "+error.message);
  }
@@ -1410,10 +1470,7 @@ document.addEventListener("keydown",event=>{
 
 categories.addEventListener("click",event=>{
  const card = event.target.closest("[data-open]");
-
- if(card){
-  openNomination(Number(card.dataset.open));
- }
+ if(card)openNomination(Number(card.dataset.open));
 });
 
 /* ЗАПУСК */
@@ -1422,6 +1479,5 @@ render();
 initialize();
 
 </script>
-
 </body>
 </html>
