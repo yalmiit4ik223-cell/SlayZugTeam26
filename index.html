@@ -46,7 +46,6 @@ header {
     font-weight: 800;
     font-size: 20px;
     font-style: italic;
-    line-height: 1;
     color: white;
     text-decoration: none;
     letter-spacing: -2px;
@@ -89,11 +88,13 @@ nav a:hover {
     align-items: center;
     text-align: center;
     overflow: hidden;
+
     background:
         radial-gradient(ellipse at 50% 55%, #542078 0%, #21102e 30%, transparent 65%),
         radial-gradient(ellipse at 15% 40%, #35104e, transparent 50%),
         radial-gradient(ellipse at 85% 40%, #3c1455, transparent 50%),
         #08060d;
+
     border-bottom: 1px solid #35213e;
 }
 
@@ -117,7 +118,7 @@ nav a:hover {
     position: absolute;
     width: 190px;
     height: 360px;
-    background: linear-gradient(140deg, #d6aaff, #6520a0 35%, #160b22 75%);
+    background: linear-gradient(140deg, #d6aaff, #6520a0 35%, #160b22);
     clip-path: polygon(50% 0, 100% 35%, 75% 100%, 25% 100%, 0 35%);
     opacity: .35;
     filter: drop-shadow(0 0 30px #a33bff);
@@ -155,7 +156,6 @@ nav a:hover {
 
 .hero h1 span {
     display: block;
-    color: #a64bff;
     background: linear-gradient(180deg,#e7baff,#8126ca);
     -webkit-background-clip: text;
 }
@@ -237,7 +237,12 @@ nav a:hover {
     background:
         radial-gradient(ellipse at 50% 70%,#51266b,transparent 65%),
         linear-gradient(145deg,#17101d,#09070c);
-    clip-path: polygon(0 12px,12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px));
+    clip-path: polygon(
+        0 12px,12px 0,calc(100% - 12px) 0,
+        100% 12px,100% calc(100% - 12px),
+        calc(100% - 12px) 100%,12px 100%,
+        0 calc(100% - 12px)
+    );
     transition: .3s;
 }
 
@@ -287,7 +292,13 @@ nav a:hover {
     font-weight: 600;
 }
 
-/* FOOTER */
+/* OTHER SECTIONS */
+
+.info-text {
+    color: #aaa;
+    line-height: 1.8;
+    font-size: 14px;
+}
 
 footer {
     border-top: 1px solid #302138;
@@ -388,10 +399,12 @@ footer {
 <main>
 
 <section class="hero" id="home">
+
     <div class="crystal left"></div>
     <div class="crystal right"></div>
 
     <div class="hero-content">
+
         <h1>ZUG <span>TEAM</span></h1>
 
         <div class="subtitle">ИТОГИ ГОДА</div>
@@ -403,8 +416,9 @@ footer {
         <div class="date">24.12.26</div>
 
         <a href="#nominations" class="main-button">
-            НАЧАТЬ ГОЛОСОВАНИЕ　 →
+            НАЧАТЬ ГОЛОСОВАНИЕ →
         </a>
+
     </div>
 </section>
 
@@ -452,20 +466,28 @@ footer {
 </section>
 
 <section class="section" id="voting">
+
     <div class="section-label">✦ ZUG TEAM</div>
+
     <h2 class="section-title">ГОЛОСОВАНИЕ</h2>
-    <p style="color:#aaa;line-height:1.8">
+
+    <p class="info-text">
         Выбери понравившуюся номинацию и поддержи своего кандидата.
         Голосование скоро откроется.
     </p>
+
 </section>
 
 <section class="section" id="rules">
+
     <div class="section-label">✦ ИНФОРМАЦИЯ</div>
+
     <h2 class="section-title">ПРАВИЛА</h2>
-    <p style="color:#aaa;line-height:1.8">
+
+    <p class="info-text">
         Правила голосования будут опубликованы организаторами ZUG TEAM.
     </p>
+
 </section>
 
 </main>
