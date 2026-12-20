@@ -5,379 +5,85 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ZUG TEAM — Итоги года 2026</title>
-
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:#08060b;color:#fff;font-family:Manrope,sans-serif}
+button,input,textarea{font:inherit}
+header{height:68px;background:#080609;border-bottom:1px solid #30213b;display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:10}
+.logo{font-family:Unbounded;font-size:20px;font-weight:800;font-style:italic;color:white;text-decoration:none}
+.logo span{color:#a64cff}
+nav{display:flex;gap:30px}
+nav a{font-size:11px;color:#aaa;text-decoration:none;text-transform:uppercase;letter-spacing:1px}
+nav a:hover{color:#bd66ff}
+.hero{min-height:510px;display:flex;justify-content:center;align-items:center;text-align:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#51206e 0%,#21102e 35%,#08060b 75%)}
+.hero:before,.hero:after{content:"";position:absolute;width:220px;height:400px;background:linear-gradient(140deg,#e4c4ff,#6f24a5 45%,#120b1b);clip-path:polygon(50% 0,100% 35%,75% 100%,25% 100%,0 35%);opacity:.23}
+.hero:before{left:5%;bottom:-150px;transform:rotate(15deg)}
+.hero:after{right:5%;top:-150px;transform:rotate(195deg)}
+.hero-content{position:relative;z-index:1;padding:50px 15px}
+.hero h1{font-family:Unbounded;font-size:clamp(55px,10vw,125px);line-height:.95;letter-spacing:-8px;background:linear-gradient(180deg,#fff,#aaa1b5 55%,#8136b1);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 5px 20px #8739bc)}
+.hero h1 span{display:block;background:linear-gradient(180deg,#eacbff,#8b2ed0);-webkit-background-clip:text}
+.subtitle{font-family:Unbounded;font-size:clamp(17px,3vw,28px);letter-spacing:9px;margin-top:30px}
+.description{font-size:11px;letter-spacing:5px;color:#b8aebe;margin-top:15px}
+.date{font-family:Unbounded;color:#bd64ff;font-size:20px;letter-spacing:6px;margin-top:24px}
+.main-button{display:inline-block;margin-top:30px;padding:17px 40px;border:1px solid #bd5aff;color:white;text-decoration:none;background:#281337;clip-path:polygon(5% 0,95% 0,100% 50%,95% 100%,5% 100%,0 50%);letter-spacing:2px;font-size:12px;transition:.25s}
+.main-button:hover{background:#7022a1;box-shadow:0 0 30px #8e31c7}
+.section{max-width:1450px;margin:auto;padding:65px 5%}
+.label{font-size:10px;color:#bd64ff;letter-spacing:4px;margin-bottom:12px}
+h2{font-family:Unbounded;font-size:clamp(24px,4vw,38px);margin-bottom:16px}
+.intro{color:#aaa;font-size:13px;line-height:1.8;margin-bottom:35px}
+.categories{display:grid;grid-template-columns:repeat(2,1fr);gap:17px}
+.category{border:1px solid #382344;background:linear-gradient(145deg,#17101d,#0b080e);padding:23px;position:relative;overflow:hidden;transition:.25s}
+.category:hover{border-color:#a64cff;box-shadow:0 0 25px #7626a322}
+.category-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px}
+.category h3{font-family:Unbounded;font-size:15px;line-height:1.5}
+.number{font-family:Unbounded;color:#9d55c7;font-size:12px}
+.candidates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.candidate{display:flex;align-items:center;gap:10px;min-height:57px;padding:8px 10px;background:#100c15;border:1px solid #302137;color:white;text-align:left;cursor:pointer;transition:.2s;min-width:0}
+.candidate:hover{border-color:#a84ce9;background:#21132b}
+.candidate.selected{border-color:#c16aff;background:#321746;box-shadow:0 0 12px #a64cff44}
+.avatar{width:37px;height:37px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#7435a1,#21102d);font-family:Unbounded;font-size:12px;color:white;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.candidate-name{font-size:11px;font-weight:700;overflow-wrap:anywhere}
+.add-candidate{width:100%;margin-top:13px;padding:12px;background:transparent;border:1px dashed #8652a3;color:#c78aef;cursor:pointer;font-size:11px;transition:.2s}
+.add-candidate:hover{background:#281437;border-color:#c16aff}
+.vote-button{margin-top:12px;width:100%;padding:13px;background:linear-gradient(90deg,#61228b,#351345);border:1px solid #9b4bc7;color:white;cursor:pointer;font-size:11px;letter-spacing:1px;transition:.2s}
+.vote-button:hover{filter:brightness(1.3)}
+.vote-button:disabled{opacity:.4;cursor:not-allowed}
+.proposal{margin-top:35px;padding:30px;border:1px solid #623c78;background:radial-gradient(ellipse at top right,#351544,#100b15 65%)}
+.proposal h3{font-family:Unbounded;font-size:19px;margin-bottom:10px}
+.proposal p{font-size:12px;color:#aaa;line-height:1.8;margin-bottom:20px}
+.proposal button,.submit{background:#7130a0;border:1px solid #b65cf0;padding:13px 23px;color:white;cursor:pointer;font-size:11px;letter-spacing:1px}
+.proposal button:hover,.submit:hover{background:#9844ca}
+footer{border-top:1px solid #302138;padding:35px;text-align:center;color:#766b7e;font-size:10px;letter-spacing:3px}
+.modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal.open{display:flex}
+.modal-box{width:100%;max-width:440px;background:#130d19;border:1px solid #8e4db4;padding:27px;box-shadow:0 0 50px #6e2b9b55}
+.modal-box h3{font-family:Unbounded;font-size:18px;margin-bottom:10px}
+.modal-box p{font-size:12px;color:#aaa;margin-bottom:20px;line-height:1.6}
+.modal-box input,.modal-box textarea{width:100%;background:#09070c;border:1px solid #493253;padding:13px;color:white;margin-bottom:12px;outline:none}
+.modal-box input:focus,.modal-box textarea:focus{border-color:#b85cff}
+.modal-box textarea{min-height:90px;resize:vertical}
+.modal-actions{display:flex;gap:10px}
+.modal-actions button{flex:1}
+.cancel{background:#211827;border:1px solid #493253;color:#aaa;padding:13px;cursor:pointer}
+.notice{font-size:11px;color:#b88bd1;margin-top:12px;line-height:1.6}
+@media(max-width:750px){
+ header{padding:0 15px}
+ nav{gap:12px}
+ nav a{font-size:8px}
+ .categories{grid-template-columns:1fr}
+ .section{padding:45px 15px}
 }
-
-html {
-    scroll-behavior: smooth;
-}
-
-body {
-    background: #070609;
-    color: white;
-    font-family: 'Manrope', sans-serif;
-    overflow-x: hidden;
-}
-
-/* HEADER */
-
-header {
-    height: 65px;
-    background: rgba(5,4,8,0.96);
-    border-bottom: 1px solid #29202f;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 5%;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-}
-
-.logo {
-    font-family: 'Unbounded';
-    font-weight: 800;
-    font-size: 20px;
-    font-style: italic;
-    color: white;
-    text-decoration: none;
-    letter-spacing: -2px;
-}
-
-.logo span {
-    color: #a34bff;
-}
-
-nav {
-    display: flex;
-    gap: 40px;
-}
-
-nav a {
-    color: #aaa2b2;
-    text-decoration: none;
-    font-size: 12px;
-    text-transform: uppercase;
-    transition: .3s;
-}
-
-nav a:hover {
-    color: #c36aff;
-}
-
-.header-right {
-    color: #aaa2b2;
-    font-size: 12px;
-}
-
-/* HERO */
-
-.hero {
-    min-height: 560px;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    overflow: hidden;
-
-    background:
-        radial-gradient(ellipse at 50% 55%, #542078 0%, #21102e 30%, transparent 65%),
-        radial-gradient(ellipse at 15% 40%, #35104e, transparent 50%),
-        radial-gradient(ellipse at 85% 40%, #3c1455, transparent 50%),
-        #08060d;
-
-    border-bottom: 1px solid #35213e;
-}
-
-.hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-        linear-gradient(transparent 50%, #070609 100%),
-        repeating-linear-gradient(
-            120deg,
-            transparent 0px,
-            transparent 90px,
-            rgba(180,90,255,.035) 91px,
-            transparent 93px
-        );
-    pointer-events: none;
-}
-
-.crystal {
-    position: absolute;
-    width: 190px;
-    height: 360px;
-    background: linear-gradient(140deg, #d6aaff, #6520a0 35%, #160b22);
-    clip-path: polygon(50% 0, 100% 35%, 75% 100%, 25% 100%, 0 35%);
-    opacity: .35;
-    filter: drop-shadow(0 0 30px #a33bff);
-    transform: rotate(15deg);
-}
-
-.crystal.left {
-    left: 8%;
-    bottom: -100px;
-}
-
-.crystal.right {
-    right: 8%;
-    top: -100px;
-    transform: rotate(195deg);
-}
-
-.hero-content {
-    position: relative;
-    z-index: 2;
-    padding: 50px 15px;
-}
-
-.hero h1 {
-    font-family: 'Unbounded';
-    font-size: clamp(55px, 10vw, 130px);
-    font-weight: 800;
-    line-height: .95;
-    letter-spacing: -9px;
-    background: linear-gradient(180deg,#fff 10%,#aaa4b6 45%,#7b3ca6 100%);
-    -webkit-background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 5px 20px #8739bc);
-}
-
-.hero h1 span {
-    display: block;
-    background: linear-gradient(180deg,#e7baff,#8126ca);
-    -webkit-background-clip: text;
-}
-
-.subtitle {
-    font-family: 'Unbounded';
-    font-size: clamp(17px,3vw,30px);
-    letter-spacing: 12px;
-    margin-top: 35px;
-}
-
-.description {
-    margin-top: 18px;
-    color: #b8aebe;
-    font-size: 12px;
-    letter-spacing: 7px;
-}
-
-.date {
-    margin-top: 25px;
-    color: #bd64ff;
-    font-family: 'Unbounded';
-    font-size: 22px;
-    letter-spacing: 7px;
-}
-
-.main-button {
-    display: inline-block;
-    margin-top: 35px;
-    padding: 17px 55px;
-    color: white;
-    text-decoration: none;
-    border: 1px solid #bd5aff;
-    background: linear-gradient(100deg,#36134c,#1b0d27);
-    font-size: 14px;
-    letter-spacing: 2px;
-    clip-path: polygon(5% 0,95% 0,100% 50%,95% 100%,5% 100%,0 50%);
-    box-shadow: 0 0 30px #8e31c7;
-    transition: .3s;
-}
-
-.main-button:hover {
-    background: #7123a5;
-    transform: scale(1.04);
-}
-
-/* NOMINATIONS */
-
-.section {
-    padding: 75px 5%;
-    max-width: 1600px;
-    margin: auto;
-}
-
-.section-label {
-    color: #b85cff;
-    font-size: 11px;
-    letter-spacing: 4px;
-    margin-bottom: 12px;
-}
-
-.section-title {
-    font-family: 'Unbounded';
-    font-size: clamp(25px,4vw,43px);
-    margin-bottom: 35px;
-}
-
-.nominees {
-    display: grid;
-    grid-template-columns: repeat(4,1fr);
-    gap: 22px;
-}
-
-.nominee {
-    position: relative;
-    min-height: 300px;
-    overflow: hidden;
-    border: 1px solid #493052;
-    background:
-        radial-gradient(ellipse at 50% 70%,#51266b,transparent 65%),
-        linear-gradient(145deg,#17101d,#09070c);
-    clip-path: polygon(
-        0 12px,12px 0,calc(100% - 12px) 0,
-        100% 12px,100% calc(100% - 12px),
-        calc(100% - 12px) 100%,12px 100%,
-        0 calc(100% - 12px)
-    );
-    transition: .3s;
-}
-
-.nominee:hover {
-    transform: translateY(-7px);
-    border-color: #bb5cff;
-    box-shadow: 0 0 30px #61208055;
-}
-
-.person {
-    height: 225px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-family: 'Unbounded';
-    font-size: 85px;
-    font-weight: 800;
-    color: #ffffff20;
-    background: linear-gradient(0deg,#140c1c,transparent);
-}
-
-.person img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top;
-}
-
-.nominee-info {
-    text-align: center;
-    padding: 12px;
-    position: relative;
-    z-index: 2;
-}
-
-.nomination-name {
-    font-size: 10px;
-    color: #bba9c8;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-}
-
-.person-name {
-    font-family: 'Unbounded';
-    font-size: 15px;
-    font-weight: 600;
-}
-
-/* OTHER SECTIONS */
-
-.info-text {
-    color: #aaa;
-    line-height: 1.8;
-    font-size: 14px;
-}
-
-footer {
-    border-top: 1px solid #302138;
-    padding: 35px;
-    text-align: center;
-    color: #766b7e;
-    font-size: 11px;
-    letter-spacing: 3px;
-}
-
-/* MOBILE */
-
-@media(max-width:850px) {
-    .nominees {
-        grid-template-columns: repeat(2,1fr);
-    }
-
-    nav {
-        gap: 13px;
-    }
-
-    nav a {
-        font-size: 9px;
-    }
-
-    .header-right {
-        display: none;
-    }
-}
-
-@media(max-width:500px) {
-    header {
-        padding: 0 15px;
-    }
-
-    .logo {
-        font-size: 15px;
-    }
-
-    nav {
-        gap: 10px;
-    }
-
-    nav a {
-        font-size: 8px;
-    }
-
-    .hero {
-        min-height: 480px;
-    }
-
-    .hero h1 {
-        letter-spacing: -5px;
-    }
-
-    .subtitle {
-        letter-spacing: 5px;
-    }
-
-    .description {
-        letter-spacing: 2px;
-    }
-
-    .nominees {
-        gap: 10px;
-    }
-
-    .nominee {
-        min-height: 230px;
-    }
-
-    .person {
-        height: 160px;
-        font-size: 50px;
-    }
-
-    .person-name {
-        font-size: 11px;
-    }
+@media(max-width:420px){
+ .logo{font-size:14px}
+ nav{gap:8px}
+ nav a{font-size:7px}
+ .candidates{grid-template-columns:1fr}
+ .hero h1{letter-spacing:-5px}
+ .subtitle{letter-spacing:4px}
 }
 </style>
 </head>
@@ -385,116 +91,197 @@ footer {
 <body>
 
 <header>
-    <a href="#home" class="logo">ZUG <span>TEAM</span></a>
-
-    <nav>
-        <a href="#nominations">Номинации</a>
-        <a href="#voting">Голосование</a>
-        <a href="#rules">Правила</a>
-    </nav>
-
-    <div class="header-right">ZUG TEAM AWARDS 2026</div>
+<a href="#home" class="logo">ZUG <span>TEAM</span></a>
+<nav>
+<a href="#nominations">Номинации</a>
+<a href="#voting">Голосование</a>
+<a href="#rules">Правила</a>
+</nav>
 </header>
 
-<main>
-
 <section class="hero" id="home">
-
-    <div class="crystal left"></div>
-    <div class="crystal right"></div>
-
-    <div class="hero-content">
-
-        <h1>ZUG <span>TEAM</span></h1>
-
-        <div class="subtitle">ИТОГИ ГОДА</div>
-
-        <div class="description">
-            ГЛАВНАЯ ПРЕМИЯ ZUG TEAM
-        </div>
-
-        <div class="date">24.12.26</div>
-
-        <a href="#nominations" class="main-button">
-            НАЧАТЬ ГОЛОСОВАНИЕ →
-        </a>
-
-    </div>
+<div class="hero-content">
+<h1>ZUG <span>TEAM</span></h1>
+<div class="subtitle">ИТОГИ ГОДА</div>
+<div class="description">ГЛАВНАЯ ПРЕМИЯ ZUG TEAM</div>
+<div class="date">24.12.26</div>
+<a href="#nominations" class="main-button">ПЕРЕЙТИ К НОМИНАЦИЯМ →</a>
+</div>
 </section>
 
 <section class="section" id="nominations">
+<div class="label">✦ ZUG TEAM AWARDS / 2026</div>
+<h2>НОМИНАЦИИ</h2>
+<p class="intro">Выбирай своих фаворитов в каждой категории. У каждой номинации можно предложить собственного кандидата.</p>
+<div class="categories" id="categories"></div>
 
-    <div class="section-label">✦ 2026 / ZUG TEAM AWARDS</div>
-
-    <h2 class="section-title">НОМИНАЦИИ</h2>
-
-    <div class="nominees">
-
-        <div class="nominee">
-            <div class="person">S</div>
-            <div class="nominee-info">
-                <div class="nomination-name">SLAY KING</div>
-                <div class="person-name">SASAVOT</div>
-            </div>
-        </div>
-
-        <div class="nominee">
-            <div class="person">G</div>
-            <div class="nominee-info">
-                <div class="nomination-name">SLAY QUEEN</div>
-                <div class="person-name">GENSYXA</div>
-            </div>
-        </div>
-
-        <div class="nominee">
-            <div class="person">S</div>
-            <div class="nominee-info">
-                <div class="nomination-name">ЛУЧШИЙ CS-СТРИМЕР</div>
-                <div class="person-name">STROGO</div>
-            </div>
-        </div>
-
-        <div class="nominee">
-            <div class="person">R</div>
-            <div class="nominee-info">
-                <div class="nomination-name">ЛУЧШИЙ DOTA 2-СТРИМЕР</div>
-                <div class="person-name">ROSTISLAV_999</div>
-            </div>
-        </div>
-
-    </div>
-</section>
-
-<section class="section" id="voting">
-
-    <div class="section-label">✦ ZUG TEAM</div>
-
-    <h2 class="section-title">ГОЛОСОВАНИЕ</h2>
-
-    <p class="info-text">
-        Выбери понравившуюся номинацию и поддержи своего кандидата.
-        Голосование скоро откроется.
-    </p>
-
+<div class="proposal" id="voting">
+<h3>НЕ ХВАТАЕТ НОМИНАЦИИ?</h3>
+<p>Предложи собственную категорию для ZUG TEAM Awards. Организаторы смогут рассмотреть твою идею.</p>
+<button onclick="openModal('category')">＋ ПРЕДЛОЖИТЬ НОМИНАЦИЮ</button>
+</div>
 </section>
 
 <section class="section" id="rules">
-
-    <div class="section-label">✦ ИНФОРМАЦИЯ</div>
-
-    <h2 class="section-title">ПРАВИЛА</h2>
-
-    <p class="info-text">
-        Правила голосования будут опубликованы организаторами ZUG TEAM.
-    </p>
-
+<div class="label">✦ ИНФОРМАЦИЯ</div>
+<h2>ПРАВИЛА</h2>
+<p class="intro">Выбирай кандидата в каждой номинации. Предложения новых кандидатов и номинаций отправляются организаторам на рассмотрение. Правила и сроки голосования будут опубликованы отдельно.</p>
 </section>
 
-</main>
+<footer>ZUG TEAM AWARDS © 2026</footer>
 
-<footer>
-    ZUG TEAM AWARDS © 2026
-</footer>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+<div class="modal-box">
+<h3 id="modal-title">ПРЕДЛОЖЕНИЕ</h3>
+<p id="modal-description"></p>
+<form id="proposal-form">
+<input id="proposal-name" placeholder="Твоё имя или ник" required maxlength="50">
+<input id="proposal-value" placeholder="Вариант" required maxlength="100">
+<textarea id="proposal-reason" placeholder="Комментарий (необязательно)" maxlength="500"></textarea>
+<div class="modal-actions">
+<button type="button" class="cancel" onclick="closeModal()">ОТМЕНА</button>
+<button type="submit" class="submit">ОТПРАВИТЬ</button>
+</div>
+</form>
+<div class="notice">Пока это демонстрационная форма: предложения сохраняются только в этом браузере. Для получения их от всех посетителей подключим базу данных.</div>
+</div>
+</div>
+
+<script>
+const nominations = [
+{
+ title:"Мем года",
+ people:["Dimasik","iliyxa10","ZguroW_Artems","Lisenok"]
+},
+{
+ title:"CS-Игрок года",
+ people:["klag27","Ngr1u","Lisenok","Kruntl","iliyxa10"]
+},
+{
+ title:"Roblox-Игрок года",
+ people:["iliyxa10","Kruntl","Ngr1u","cvinalkogolik"]
+},
+{
+ title:"Rust-Игрок года",
+ people:["cvinalkogolik","ZguroW_Artems","Ngr1u","iliyxa10","Kruntl"]
+},
+{
+ title:"Пара года",
+ people:["iliyxa10 & Lerch1k","iliyxa10 & Gorshkov_Grandmaza"]
+},
+{
+ title:"Музыкальный вкус года",
+ people:[
+ "iliyxa10 — Джон Гарик",
+ "klag27 — Juice WRLD",
+ "cvinalkogolik — Антоха МС (Айда)",
+ "ZguroW_Artems — Lil Peep",
+ "Zhen8k — Face",
+ "Dimasik — MORGENSHTERN"
+]
+},
+{
+ title:"Next Gen",
+ people:["Zhen8k","Dimasik","Lerch1k"]
+},
+{
+ title:"Absolute King года",
+ people:["cvinalkogolik","ZguroW_Artems","Klag27","Ngr1u","iliyxa10","Kruntl","Lisenok"]
+}
+];
+
+const categories = document.getElementById("categories");
+let activeCategory = "";
+
+function render(){
+ categories.innerHTML = "";
+ nominations.forEach((item,index)=>{
+  const card = document.createElement("article");
+  card.className = "category";
+  card.innerHTML = `
+   <div class="category-top">
+    <h3>${item.title}</h3>
+    <span class="number">${String(index+1).padStart(2,"0")}</span>
+   </div>
+   <div class="candidates">
+    ${item.people.map((person,i)=>`
+     <button class="candidate" data-index="${index}" data-person="${i}">
+      <span class="avatar">${person.trim().charAt(0).toUpperCase()}</span>
+      <span class="candidate-name">${person}</span>
+     </button>
+    `).join("")}
+   </div>
+   <button class="add-candidate" data-add="${index}">＋ ПРЕДЛОЖИТЬ СВОЙ ВАРИАНТ</button>
+   <button class="vote-button" disabled data-vote="${index}">ВЫБРАТЬ КАНДИДАТА</button>
+  `;
+  categories.appendChild(card);
+ });
+}
+
+render();
+
+categories.addEventListener("click",event=>{
+ const candidate=event.target.closest(".candidate");
+ if(candidate){
+  const index=Number(candidate.dataset.index);
+  const card=candidate.closest(".category");
+  card.querySelectorAll(".candidate").forEach(el=>el.classList.remove("selected"));
+  candidate.classList.add("selected");
+  const vote=card.querySelector(".vote-button");
+  vote.disabled=false;
+  vote.textContent="ВЫБРАТЬ: "+nominations[index].people[Number(candidate.dataset.person)];
+ }
+ const add=event.target.closest("[data-add]");
+ if(add){
+  activeCategory=nominations[Number(add.dataset.add)].title;
+  openModal("candidate");
+ }
+ const vote=event.target.closest("[data-vote]");
+ if(vote && !vote.disabled){
+  alert("Выбор отмечен на странице. Для настоящей отправки и подсчёта голосов нужно подключить серверную базу данных.");
+ }
+});
+
+function openModal(type){
+ const modal=document.getElementById("modal");
+ const title=document.getElementById("modal-title");
+ const desc=document.getElementById("modal-description");
+ const value=document.getElementById("proposal-value");
+ if(type==="candidate"){
+  title.textContent="ПРЕДЛОЖИТЬ КАНДИДАТА";
+  desc.textContent="Номинация: "+activeCategory+". Напиши ник или имя кандидата.";
+  value.placeholder="Ник или имя кандидата";
+ }else{
+  activeCategory="";
+  title.textContent="НОВАЯ НОМИНАЦИЯ";
+  desc.textContent="Предложи собственную номинацию для премии.";
+  value.placeholder="Название номинации";
+ }
+ modal.classList.add("open");
+}
+
+function closeModal(){
+ document.getElementById("modal").classList.remove("open");
+}
+
+document.getElementById("proposal-form").addEventListener("submit",event=>{
+ event.preventDefault();
+ const proposal={
+  type:activeCategory?"Кандидат":"Номинация",
+  category:activeCategory,
+  author:document.getElementById("proposal-name").value.trim(),
+  value:document.getElementById("proposal-value").value.trim(),
+  reason:document.getElementById("proposal-reason").value.trim(),
+  date:new Date().toISOString()
+ };
+ const saved=JSON.parse(localStorage.getItem("zugProposals")||"[]");
+ saved.push(proposal);
+ localStorage.setItem("zugProposals",JSON.stringify(saved));
+ alert("Предложение сохранено в этом браузере. Спасибо!");
+ event.target.reset();
+ closeModal();
+});
+</script>
 
 </body>
 </html>
